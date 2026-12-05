@@ -4,7 +4,7 @@
 
 ## Project status
 
-The `feat/ai-chat-core` branch adds a first Claude-powered, streaming chat experience on top of the application foundation. It is an early development build, not a complete autonomous agent or production-ready service.
+The `feat/agentic-launch-experience` branch replaces the chat-first home screen with a short animated launch sequence and an agentic-style mission-control workspace. It is an early development build, not a complete autonomous agent or production-ready service.
 
 ## Stack
 
@@ -18,17 +18,17 @@ The `feat/ai-chat-core` branch adds a first Claude-powered, streaming chat exper
 1. Use Node.js 20.9 or newer.
 2. Install dependencies: `npm install`
 3. Copy `.env.example` to `.env.local` if you have not already.
-4. Set `ANTHROPIC_API_KEY` in `.env.local`. Optionally set `ANTHROPIC_MODEL`; it defaults to `claude-sonnet-5`.
+4. Set `ANTHROPIC_API_KEY` in `.env.local`. Optionally set `ANTHROPIC_MODEL` to a model ID enabled for your Anthropic account.
 5. Start the app: `npm run dev`
 6. Visit [http://localhost:3000](http://localhost:3000).
 
-## Chat behavior
+## Launch and workspace behavior
 
-- The conversation interface is available immediately when the app opens.
-- The exact greeting "Hello, Yugs AI" receives a local welcome response without calling the model.
-- Other messages are sent to the server-side `/api/chat` route and streamed from Claude.
-- The server supplies the Yugs AI personality and safety instructions; client messages cannot override the system prompt.
-- Request validation limits each message to 6,000 characters, the conversation to 20 messages, and total submitted text to 18,000 characters.
+- A launch screen animates a progress indicator from 0% to 100%, then opens Mission Control.
+- The Next.js development indicator is disabled through `devIndicators: false`.
+- The home screen is an agentic-style workspace: users submit an objective, see request activity, and receive a model response.
+- The objective currently goes to the same server-side `/api/chat` route and Claude responds to it. The current backend does not yet plan tasks, call external tools, delegate work, or independently verify actions.
+- Capability labels distinguish available model reasoning from future integrations that are not connected.
 
 ## Environment variables
 
@@ -36,12 +36,13 @@ See `.env.example`. Keep real secrets in `.env.local` locally and in Vercel Proj
 
 ## Current implementation boundaries
 
-- Chat is currently stateless: conversation history lives in browser memory and resets when the page is refreshed or New conversation is selected.
+- Chat/agent session state is in browser memory and resets on refresh.
 - Supabase authentication, database schema, RLS policies and persistent conversation history are not implemented.
 - No external tools, web search, GitHub access, file analysis, voice, or autonomous task execution are connected.
+- The launch progress is a visual initialization sequence, not a measurement of backend readiness.
 - Basic request validation is included; production rate limiting, abuse monitoring, automated tests and end-to-end provider verification remain to be added.
-- The model name can be overridden with `ANTHROPIC_MODEL`; confirm that the selected model is enabled for your Anthropic account.
+- The model ID must be supported by the user's Anthropic account. Provider availability is confirmed only when a request succeeds.
 
 ## Branch workflow
 
-This work is on `feat/ai-chat-core`, based on `feat/app-foundation`. The `main` branch has not been changed.
+This work is on `feat/agentic-launch-experience`, based on `feat/ai-chat-core`. Neither `main` nor the earlier feature branches are changed.
