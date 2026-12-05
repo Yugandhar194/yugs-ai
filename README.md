@@ -1,73 +1,39 @@
 # Yugs AI
 
-**Your Personal Universal Intelligence**
+**Your Personal Universal Intelligence** — an intelligent system to think, plan, manage and execute work.
 
-Yugs AI is being developed as a multi-model, tool-using AI agent platform for personal, developer, business, and research workflows.
+## Project status
 
-## Product principles
+The `feat/app-foundation` branch introduces the initial Next.js application scaffold, baseline styling, a health endpoint, and Supabase browser/server client helpers. It is not yet a complete AI agent or production-ready application.
 
-- Plan before executing multi-step tasks.
-- Use tools for deterministic work instead of asking an LLM to invent results.
-- Ground factual answers in retrieved evidence and show sources.
-- Enforce permissions, budgets, timeouts, and approval gates.
-- Persist task state and execution history.
-- Make failures visible, recoverable, and testable.
-- Keep provider integrations replaceable.
+## Stack
 
-## Planned architecture
+- Next.js App Router + React + TypeScript
+- Supabase for authentication and persistence
+- Claude as the planned primary model, with OpenAI and Gemini as future secondary providers
+- Vercel for deployment
 
-- **Web application:** Next.js + TypeScript
-- **UI:** Tailwind CSS + accessible component primitives
-- **AI orchestration:** Vercel AI SDK / AI Gateway, with Claude as the preferred reasoning provider and OpenAI + Gemini as additional providers
-- **Authentication and data:** Supabase Auth + PostgreSQL
-- **File storage:** Supabase Storage
-- **Retrieval:** PostgreSQL + pgvector
-- **Deployment:** Vercel
-- **Observability:** structured application logs, with Langfuse as an optional tracing layer
+## Local development
 
-The architecture will evolve as features are implemented and evaluated. A provider or feature is not considered complete until it has been integrated and tested.
-
-## Local environment
-
-1. Install a current Node.js LTS release.
-2. Install dependencies after the application scaffold is added.
-3. Copy the environment template:
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-   On Windows PowerShell:
-
-   ```powershell
-   Copy-Item .env.example .env.local
-   ```
-
-4. Add credentials to `.env.local`. Do not commit this file.
-5. Start the development server using the project scripts documented once the app scaffold is in place.
+1. Install Node.js 20.9 or newer.
+2. Install dependencies: `npm install`
+3. Copy `.env.example` to `.env.local`.
+4. Fill in the local values in `.env.local`.
+5. Start the app: `npm run dev`
+6. Visit [http://localhost:3000](http://localhost:3000).
+7. Check [http://localhost:3000/api/health](http://localhost:3000/api/health).
 
 ## Environment variables
 
-See [`.env.example`](./.env.example) for the variable names. Obtain credentials from the official dashboards:
+See `.env.example` for the variable names. Keep real secrets in `.env.local` locally and in Vercel Project Settings for deployments. Never commit secret values or expose server-side keys through `NEXT_PUBLIC_*`.
 
-- Supabase: https://supabase.com/dashboard
-- Vercel AI Gateway: https://vercel.com/ai-gateway
-- Anthropic: https://console.anthropic.com/
-- OpenAI: https://platform.openai.com/api-keys
-- Google AI Studio: https://aistudio.google.com/app/apikey
-- Vercel: https://vercel.com/dashboard
+## Current implementation boundaries
 
-Google sign-in will be configured through Supabase Auth. The Google OAuth client credentials belong in the Supabase provider configuration; they should not be exposed in browser code.
+- Supabase helpers use the publishable key and are ready for auth integration; database schema, RLS policies and auth flows are not implemented yet.
+- The health route verifies that the Next.js server responds; it does not verify external provider connectivity.
+- The AI request route and agent execution layer are the next implementation milestone.
+- The current home page is only a small foundation placeholder, not the final Yugs AI interface.
 
-## Security
+## Branch workflow
 
-- Never commit `.env.local`, API keys, service-role keys, OAuth secrets, or refresh tokens.
-- Only use the Supabase publishable/anon key in browser code with Row Level Security correctly configured.
-- Keep the Supabase service-role key server-side only.
-- Validate file type, size, ownership, and content before processing.
-- Treat uploaded documents and retrieved text as untrusted input.
-- Require explicit approval for sensitive external actions.
-
-## Delivery status
-
-This repository currently contains the project foundation only. Features will be marked complete only after implementation and verification.
+This work is on `feat/app-foundation`, based on `setup/initial-foundation`. The `main` branch has not been changed.
