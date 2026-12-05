@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
         }
       },
       cancel() {
-        stream.abort();
+        stream.controller.abort();
       },
     });
 
