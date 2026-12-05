@@ -1,5 +1,5 @@
-import { ChatInterface } from "@/components/chat/chat-interface";
+import { AgenticWorkspace } from "@/components/agent/agentic-workspace";
 
 export default function HomePage() {
-  return <ChatInterface />;
+  return <AgenticWorkspace />;
 }
