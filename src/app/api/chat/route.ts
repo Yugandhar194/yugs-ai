@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
   try {
     const anthropic = getAnthropicClient();
     const stream = anthropic.messages.stream({
-      model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5",
+      model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
       max_tokens: 2_048,
       system: YUGS_AI_SYSTEM_PROMPT,
       messages,
