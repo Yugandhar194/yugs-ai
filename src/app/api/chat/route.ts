@@ -11,9 +11,10 @@ const MAX_MESSAGE_LENGTH = 6_000;
 const MAX_TOTAL_LENGTH = 18_000;
 
 function isGreeting(text: string) {
-  return /^(hello|hi|hey)[,\s]+yugs[\s-]*ai[!.\s]*$/i.test(text.trim());
+  // Handle natural first-contact greetings with or without the product name.
+  // Longer messages such as "hey, can you debug this?" should go to Claude.
+  return /^(?:(?:hi|hello|hey|hiya|yo)(?:[,!\\s]+(?:there|yugs(?:\\s+ai)?))?|good\\s+(?:morning|afternoon|evening))(?:[!.\\s]*)$/i.test(text.trim());
 }
-
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
