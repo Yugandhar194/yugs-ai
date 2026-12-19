@@ -4,7 +4,7 @@
 
 ## Project status
 
-The `feat/agentic-launch-experience` branch replaces the chat-first home screen with a short animated launch sequence and an agentic-style mission-control workspace. It is an early development build, not a complete autonomous agent or production-ready service.
+The `feat/agentic-launch-experience` branch provides a mission-control workspace and a structured agent response flow. It is an advanced development build, not yet a production-ready autonomous platform.
 
 ## Stack
 
@@ -26,9 +26,10 @@ The `feat/agentic-launch-experience` branch replaces the chat-first home screen 
 
 - A launch screen animates a progress indicator from 0% to 100%, then opens Mission Control.
 - The Next.js development indicator is disabled through `devIndicators: false`.
-- The home screen is an agentic-style workspace: users submit an objective, see request activity, and receive a model response.
-- The objective currently goes to the same server-side `/api/chat` route and Claude responds to it. The current backend does not yet plan tasks, call external tools, delegate work, or independently verify actions.
-- Capability labels distinguish available model reasoning from future integrations that are not connected.
+- The home screen is an agent workspace: users submit an objective and receive an intent, execution plan, model response, and structured deliverables when applicable.
+- `/api/chat` asks Claude for text/code/data responses and for self-contained SVG deliverables. Code, data and SVG blocks in a response are extracted into downloadable artifacts.
+- External tools, live web research, browser control, GitHub actions and autonomous operating-system/file actions are not connected. The app must not be interpreted as having performed those actions.
+- Capability labels distinguish available model reasoning from integrations that are not connected.
 
 ## Environment variables
 
@@ -36,11 +37,11 @@ See `.env.example`. Keep real secrets in `.env.local` locally and in Vercel Proj
 
 ## Current implementation boundaries
 
-- Chat/agent session state is in browser memory and resets on refresh.
+- Agent session state is in browser memory and resets on refresh.
 - Supabase authentication, database schema, RLS policies and persistent conversation history are not implemented.
-- No external tools, web search, GitHub access, file analysis, voice, or autonomous task execution are connected.
+- No external tools, live web search, GitHub access, voice, or autonomous task execution are connected.
 - The launch progress is a visual initialization sequence, not a measurement of backend readiness.
-- Basic request validation is included; production rate limiting, abuse monitoring, automated tests and end-to-end provider verification remain to be added.
+- Basic request validation is included; production rate limiting, abuse monitoring, approval workflows and end-to-end provider verification remain to be added.
 - The model ID must be supported by the user's Anthropic account. Provider availability is confirmed only when a request succeeds.
 
 ## Branch workflow

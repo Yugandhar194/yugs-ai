@@ -7,7 +7,17 @@ import {
   ShieldCheck, Sparkles, Workflow, Zap
 } from "lucide-react";
 
-type RunResult = { id: string; objective: string; response: string; createdAt: string };
+type AgentArtifact = { name: string; kind: "code" | "data" | "image"; language?: string; content: string };
+type RunResult = {
+  id: string;
+  objective: string;
+  response: string;
+  createdAt: string;
+  intent: string;
+  plan: string[];
+  artifacts: AgentArtifact[];
+  verified: boolean;
+};
 
 const objectives = [
   { icon: FileSearch, title: "Research a topic", prompt: "Research the key considerations for building a reliable AI agent and give me a structured brief." },
@@ -50,22 +60,27 @@ export function AgenticWorkspace() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
       });
+      const body = await response.json().catch(() => null) as ({
+        intent?: string;
+        plan?: string[];
+        response?: string;
+        artifacts?: AgentArtifact[];
+        verified?: boolean;
+        error?: string;
+      } | null);
       if (!response.ok) {
-        const body = await response.json().catch(() => null) as { error?: string } | null;
         throw new Error(body?.error || "The agent could not process this objective.");
       }
-      if (!response.body) throw new Error("The response stream is unavailable.");
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let text = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        text += decoder.decode(value, { stream: true });
-        setResult({ id: "current", objective: prompt, response: text, createdAt: new Date().toLocaleTimeString() });
-      }
-      text += decoder.decode();
-      setResult({ id: crypto.randomUUID(), objective: prompt, response: text, createdAt: new Date().toLocaleTimeString() });
+      setResult({
+        id: crypto.randomUUID(),
+        objective: prompt,
+        response: body?.response || "",
+        createdAt: new Date().toLocaleTimeString(),
+        intent: body?.intent || "general",
+        plan: body?.plan || [],
+        artifacts: body?.artifacts || [],
+        verified: Boolean(body?.verified),
+      });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Something went wrong.");
     } finally {
@@ -156,7 +171,46 @@ export function AgenticWorkspace() {
             </section>
           </div>
 
-          {result && <section className="result-panel"><div className="section-heading"><div><span className="panel-index">MISSION OUTPUT</span><h3>Reasoning response</h3></div><span className="result-label"><Sparkles size={13} /> MODEL OUTPUT</span></div><div className="result-objective">{result.objective}</div><div className="result-text">{result.response || (running ? "Thinking..." : "")}</div></section>}
+          {result && (
+            <section className="result-panel">
+              <div className="section-heading">
+                <div><span className="panel-index">MISSION OUTPUT</span><h3>Agent response</h3></div>
+                <span className="result-label"><Sparkles size={13} /> {result.intent.toUpperCase()} · {result.verified ? "READY" : "MODEL OUTPUT"}</span>
+              </div>
+              <div className="result-objective">{result.objective}</div>
+              {result.plan.length > 0 && (
+                <div className="agent-plan">
+                  {result.plan.map((step, index) => (
+                    <div key={step}><span>{String(index + 1).padStart(2, "0")}</span>{step}<CheckCircle2 size={13} /></div>
+                  ))}
+                </div>
+              )}
+              <div className="result-text">{result.response}</div>
+              {result.artifacts.length > 0 && (
+                <div className="artifact-grid">
+                  {result.artifacts.map((artifact) => (
+                    <article className="artifact-card" key={artifact.name}>
+                      <div className="artifact-heading"><strong>{artifact.name}</strong><span>{artifact.kind}</span></div>
+                      {artifact.kind === "image" ? (
+                        <img
+                          className="artifact-image"
+                          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(artifact.content)}`}
+                          alt="Generated SVG deliverable"
+                        />
+                      ) : (
+                        <pre>{artifact.content}</pre>
+                      )}
+                      <a
+                        className="artifact-download"
+                        href={`data:${artifact.kind === "image" ? "image/svg+xml" : "text/plain"};charset=utf-8,${encodeURIComponent(artifact.content)}`}
+                        download={artifact.name}
+                      >DOWNLOAD {artifact.name}</a>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
           <footer className="agent-footer"><span>YUGS AI <b>·</b> PERSONAL UNIVERSAL INTELLIGENCE</span><span>AI OUTPUT MAY REQUIRE HUMAN VERIFICATION</span></footer>
         </div>
       </section>
